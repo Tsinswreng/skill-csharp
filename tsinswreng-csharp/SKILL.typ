@@ -1,5 +1,10 @@
+//dotnet-script M:/_/Code/_Tvs/tsinswreng-scriptorium/Scriptorium.csx compile SKILL.typ -o SKILL.md
 #import "@preview/tsinswreng-auto-heading:0.1.0": auto-heading
 #let H = auto-heading;
+
+#import "@local/tsinswreng-scriptorium:0.1.0": *
+#show: _Show
+
 \-\-\-
 
 name: tsinswreng-csharp
@@ -8,14 +13,14 @@ description: C\#代碼規範
 
 \-\-\-
 
-#let 以x內容爲通用代碼規範(x)=[
-以#{x}內容爲*通用代碼規範*,
-雖然其中用C\#舉例,
-但其思想大多相通。
-並非只對C\#有效,
-須領會其思想。
-若你確實在開發C\#項目,
-則你還應閱讀 #link("./csharp.typ")[C\#項目規範]
+#let 以x內容爲通用代碼規範(x) = [
+	以#{ x }內容爲*通用代碼規範*,
+	雖然其中用C\#舉例,
+	但其思想大多相通。
+	並非只對C\#有效,
+	須領會其思想。
+	若你確實在開發C\#項目,
+	則你還應閱讀 #link("./csharp.typ")[C\#項目規範]
 ]
 
 
@@ -28,27 +33,36 @@ description: C\#代碼規範
 #H[通用規範][
 	#H[代碼架構規範][
 		#H[總則][
-			- *考慮可維護性 可擴展性 可測試性*
-			- 一個函數儘量不要超過50行, 若超過則考慮拆分
-			- #[函數不應接收過多參數,
+			#Ul[
+				#I[*考慮可維護性 可擴展性 可測試性*]
+				#I[一個函數儘量不要超過50行, 若超過則考慮拆分]
+				#I[函數不應接收過多參數,
 					若參數過多就應考慮建立專門的DTO作參數或返回值。]
-			- #[使用面向接口的面向對象編程,
+				#I[使用面向接口的面向對象編程,
 					用interface來做抽象而不是父類。]
-			- #[僅用類繼承作爲代碼複用的手段,
+				#I[僅用類繼承作爲代碼複用的手段,
 					不依賴類繼承機制來作抽象]
-			- #[遵守SOLID原則,
+				#I[遵守SOLID原則,
 					遵守常見設計模式
-					- #[該用策略模式就用,
-							別if-else滿天飛]
+				][
+					例如 該用策略模式就用,
+					別if-else滿天飛
 				]
-			- #[考慮常見的 可能的未來修改項/未來擴展點/未來需求。
-			當前寫法不能把未來擴展的路堵死]
-			- #[注意代碼複用,
-			避免重複代碼。
-			發現有能抽取複用邏輯時要抽取複用。]
-			- #[禁止字符串硬編碼鍵名。
-			禁止魔法字符串 魔法數字。
-			多用 nameof / 枚舉 / 自己實現枚舉]
+				#I[考慮常見的 可能的未來修改項/未來擴展點/未來需求。][
+					當前寫法不能把未來擴展的路堵死
+				]
+				#I[注意代碼複用,
+					避免重複代碼。][
+					發現有能抽取複用邏輯時要抽取複用。
+				]
+				#I[禁止字符串硬編碼鍵名。
+					禁止魔法字符串 魔法數字。][
+					多用 nameof / 枚舉 / 自己實現枚舉
+				]
+			]
+
+
+
 		]
 
 		#H[可維護性 可擴展性 可測試性][
@@ -66,16 +80,16 @@ description: C\#代碼規範
 					```cs
 					class Svc{
 						void Login(){
-							...
-							Console.WriteLine("Logged in");
+						...
+						Console.WriteLine("Logged in");
 						}
 						void Logout(){
-							...
-							Console.WriteLine("Logged out");
+						...
+						Console.WriteLine("Logged out");
 						}
 						void RefreshToken(){
-							...
-							Console.WriteLine("Token Refreshed");
+						...
+						Console.WriteLine("Token Refreshed");
 						}
 					}
 					```
@@ -88,19 +102,19 @@ description: C\#代碼規範
 					````cs
 					class Svc{
 						void Log(str Msg){
-							Console.WriteLine(Msg);
+						Console.WriteLine(Msg);
 						}
 						void Login(){
-							...
-							Log("Logged in");
+						...
+						Log("Logged in");
 						}
 						void Logout(){
-							...
-							Log("Logged out");
+						...
+						Log("Logged out");
 						}
 						void RefreshToken(){
-							...
-							Log("Token Refreshed");
+						...
+						Log("Token Refreshed");
 						}
 					}
 					````
@@ -113,9 +127,12 @@ description: C\#代碼規範
 
 				#H[禁止散亂的 魔法字符串/魔法數字 等][
 					常見出錯點:
-					- 按鍵取值中硬編碼鍵名
-					- UI代碼中硬編碼字體大小/顏色等
-					- 硬編碼UI顯示的未i18n的字符串, 硬編碼業務異常信息
+					#Ul[
+						#I[按鍵取值中硬編碼鍵名]
+						#I[UI代碼中硬編碼字體大小/顏色等]
+						#I[硬編碼UI顯示的未i18n的字符串,
+							硬編碼業務異常信息]
+					]
 					對于快速開發中的臨時硬編碼的UI文本或業務異常信息,
 					應放在`Todo.I18n()`中。
 					`Todo.I18n()`由業務項目自行定義,
@@ -139,9 +156,11 @@ description: C\#代碼規範
 				]
 
 				常見的正確做法:
-				- 把魔法值收斂到變量裏
-				- 抽取統一的門面函數(代碼量少, 適合早期快速推進)
-				- interface+依賴注入(最佳)
+				#Ul[
+					#I[把魔法值收斂到變量裏]
+					#I[抽取統一的門面函數(代碼量少, 適合早期快速推進)]
+					#I[interface+依賴注入(最佳)]
+				]
 			]
 			#H[減少不必要的操作系統/平臺依賴][
 				一個項目通常會劃分出多個程序集。
@@ -197,22 +216,27 @@ description: C\#代碼規範
 			且設計API時亦應優先考慮基礎API。
 
 			滿足以下條件的API, 應考慮置于擴展中:
-			- #[基于被擴展類型的API而得到,
+			#Ul[
+				#I[基于被擴展類型的API而得到,
 					只是寫法上的簡化,
 					並非能力上的擴展]
-			- 作爲簡便寫法/高層封裝
-			- 沒有多態/重寫的需求
+				#I[作爲簡便寫法/高層封裝]
+				#I[沒有多態/重寫的需求]
+			]
+
 
 			正確示例:
 			```cs
 			public class Tokenizer{
 				public IEnumerable<Token> Tokenize(TextReader Reader){
-					...
+				...
 				}
 			}
 
 			public static class TokenizerExtn{
-				public static IEnumerable<Token> Tokenize(this Tokenizer z, string Input){
+				public static IEnumerable<Token> Tokenize(
+					this Tokenizer z, string Input
+				){
 					using TextReader reader = new StringReader(text);
 					return z.Tokenize(reader);
 				}
@@ -223,7 +247,7 @@ description: C\#代碼規範
 			```cs
 			public class Tokenizer{
 				public IEnumerable<Token> Tokenize(TextReader Reader){
-					...
+				...
 				}
 
 				public IEnumerable<Token> Tokenize(string Input){
@@ -271,9 +295,11 @@ description: C\#代碼規範
 		]
 
 		總結常用對象:
-		- 流: `Stream`
-		- 泛型集合: `IAsyncEnumerable<>`, `IEnumerable<>`
-		- 文本讀寫: `TextReader`, `TextWriter`
+		#Ul[
+			#I[流: `Stream`]
+			#I[泛型集合: `IAsyncEnumerable<>`, `IEnumerable<>`]
+			#I[文本讀寫: `TextReader`, `TextWriter`]
+		]
 	]
 
 	#H[異步優先][
@@ -283,9 +309,11 @@ description: C\#代碼規範
 
 
 	#H[註釋][
-		- *修改代碼時禁止隨意刪除已有的註釋*
-		- 新寫的代碼一定要多加註釋
-		- 註釋要避免正確的廢話 不能只是把表面的流程和意思翻譯一遍
+		#Ul[
+			#I[*修改代碼時禁止隨意刪除已有的註釋*]
+			#I[新寫的代碼一定要多加註釋]
+			#I[註釋要避免正確的廢話 不能只是把表面的流程和意思翻譯一遍]
+		]
 
 		類型(interface/class/struct/enum 等等)/函數/成員 及 函數內部的實現(子步驟/關鍵分支) 都要寫註釋!!!
 
@@ -315,21 +343,24 @@ description: C\#代碼規範
 
 
 	#H[設計哲學: 默認公開可變, 靈活優先][
-		- #[
-				類成員默認公開。
+		#Ul[
+			#I[類成員默認公開][
 				像js 那樣,
 				語義上是私有的 但實際上是公開的
 				就在名稱前面加`_`
 				如`public str _Name;`
 			]
-		- #[接口/類等的 屬性, 默認可讀寫
-				- 默認寫`{get;set;}`
-				- 不加 readonly
+			#I[接口/類等的 屬性, 默認可讀寫][
+				#I[默認寫`{get;set;}`]
+				#I[不加 readonly]
 			]
-		- #[集合默認可變
-				不用Readonly版的。
-				如用`IList<>`而不是`IReadonlyList<>`
+			#I[集合默認可變][
+				不用Readonly版的,
+				也不用數組。
+				如: 用`IList<>`而不是`IReadonlyList<>`
 			]
+		]
+
 		注意上面說的都是「默認」或「首選」設計。
 		當你確實有必要時 纔可不按默認設計
 	]
@@ -340,10 +371,13 @@ description: C\#代碼規範
 			由項目基礎設施提供,
 			若缺則應請示用戶。
 			#H[異常枚舉與拋出][
-				- 未規納的臨時異常就用`throw new Exception(Todo.I18n("異常信息"))`;
-				- 已規範的異常就用`throw KeysErr.SomeDomain.SomeErrKey.ToErr()`。
-				- 禁止硬編碼。這會導致不便于維護
-				- 鼓勵多寫`.AddDebugArgs`
+				#Ul[
+					#I[未規納的臨時異常就用`throw new Exception(Todo.I18n("異常信息"))`]
+					#I[已規範的異常就用`throw KeysErr.SomeDomain.SomeErrKey.ToErr()`]
+					#I[禁止硬編碼,
+					這會導致不便于維護]
+					#I[鼓勵多寫`.AddDebugArgs`]
+				]
 			]
 
 			#H[異常處理][
@@ -384,7 +418,7 @@ description: C\#代碼規範
 		```
 
 	]
-	
+
 	#H[如何排查問題][
 		遇到難以解決的Bug,
 		必須多打日誌,
@@ -392,7 +426,7 @@ description: C\#代碼規範
 		複現bug後再收集日誌,
 		根據日誌來定位bug根因。
 		*絕對避免黑盒式調試*
-		
+
 		若未定位出bug根因時,
 		則你應當加日誌,
 		等待下輪複現bug時再收集日誌,
@@ -403,20 +437,24 @@ description: C\#代碼規範
 	]
 
 	#H[其他事項][
-		- #[多打日誌
-				方便依賴注入時就注入ILogger,
+		#Ul[
+			#I[多打日誌][
+方便依賴注入時就注入ILogger,
 				不方便依賴注入時就直接調用全局可用的`AppLog.Inst`。
 				`AppLog.Inst`是ILogger的子類,
 				由項目基礎設施提供,
 				若缺則應請示用戶
 			]
-		- 少用元組。該自定義類型的就自定義
-		- #[一般業務層的時間戳 用 Unix毫秒時間戳表示即可。
+			#I[少用元組。該自定義類型的就自定義][
+				
+			]
+			#I[一般業務層的時間戳 用 Unix毫秒時間戳表示即可][
 				使用`Tsinswreng.CsTempus`的`UnixMs`結構體表示毫秒時間戳,
 				`UnixMs`支持與`i64`相互隱式轉換。
 				一般不用標準庫的`DateTime`等類型。
 			]
-		- #[函數內 不需要對不可空參數(即類型後面沒有打`?`的)做無意義的判空!]
+			#I[函數內 不需要對不可空參數(即類型後面沒有打`?`的)做無意義的判空!]
+		]
 	]
 ]
 
