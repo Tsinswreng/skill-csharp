@@ -210,3 +210,242 @@
 		Avalonia項目開發規範
 	]
 ]
+
+#H[TswgCsTpl_App式的程序集劃分規範][
+	TswgCsTpl_App 是 C\#全棧應用 的 項目模板,
+	用于新建項目,
+	也則爲既有項目的重構/改造的範本。
+
+
+	假設我們要做一個背單詞應用,
+	這整個應用支持以下功能:
+	#I[用戶詞庫CRUD]
+	#I[用戶登錄]
+	#I[用戶詞庫雲端同步]
+	#I[服務端後臺管理]
+
+	我們需要客戶端支持以下形態:
+	#I[客戶端的形態][
+		#I[本地客戶端-服務端][
+			特點:
+			客戶端程序運行在操作系統上,
+			能讀寫本地文件。
+			#I[一部分涉及數據讀寫的業務邏輯只需本地操作, 執行在客戶機上][
+				如 用戶詞庫CRUD
+			]
+			#I[一部分業務邏輯執行在遠程的服務端上,
+				由客戶端向服務端發網絡請求而發起][
+				如登錄, 用戶詞庫雲端同步
+			]
+		]
+		#I[瀏覽器-服務端][
+			瀏覽器充當客戶端,
+			除localStorage這類臨時儲存之外,
+			不能讀寫本地文件,
+			所有涉及數據讀寫的業務邏輯都在服務端上執行
+		]
+	]
+
+	程序集劃分要點:
+	#I[核心目標: 避免重復代碼]
+	手段:
+	#I[接口隔離]
+	#I[依賴倒置]
+
+	以 用戶詞庫CRUD 操作爲例,
+	不管甚麼形態,
+	該操作的數據庫讀寫邏輯都是一樣的。
+	當 運行形態是 本地客戶端-服務端 時:
+	該操作 執行在本地客戶端;
+	當 運行形態是 瀏覽器-服務器時:
+	該操作 執行在服務端;
+
+	故同樣的代碼只應該寫一份,
+	不應該 寫多份同樣的邏輯
+
+	根據以上需求,
+	引出 平臺無關 的概念:
+	#H[平臺無關][
+		平臺無關的意思是:
+		能編譯並運行在不同的平臺上(包括Web)。
+		這就要求:
+		#I[不能調用平臺專有API][
+			如 禁止 PInvoke user32.dll;
+			禁止調用shell命令
+		]
+		#I[不能做文件IO][
+			因爲Web平臺不能做文件IO,
+			故要求一切平臺無關的程序集都禁止做文件IO。
+			具體看 csharp skill提到的`System.IO.Abstractions`
+		]
+		入口程序集默認不要求平臺無關,
+		非入口程序集(即OutputType=Lib的程序集)
+		默認要求平臺無關
+	]
+
+	根據如上需求,
+	作出如下程序集劃分規範。
+	
+	#H[程序集劃分][
+		後文中用`NAME`代替實際項目名
+		#I[NAME.Core][
+			所有程序集都引用此程序集,
+			是整個程序集依賴圖 的 起始節點。
+			用來放所有程序集都會用到之物
+			如基礎設施,
+			共用的模型類 接口 等等。
+		]
+
+		#I[NAME.Client][
+			引用以下程序集:
+			#I[NAME.Core]
+			職責:
+			放前端專用契約
+		]
+
+		#I[NAME.Client.Net][
+			引用以下程序集:
+			#I[NAME.Core]
+			#I[NAME.Client]
+			實現Core與Client中的部分接口
+			職責:
+			封裝所有客戶端(本地,瀏覽器)都會發的網絡請求。
+			如背單詞APP例中的 登錄 即屬這一類
+		]
+
+		#I[NAME.Biz][
+			引用以下程序集:
+			#I[NAME.Core]
+			服務端與客戶端共用的業務實現部分
+			如 Dao 與 Svc。
+			實現Core中的部分接口,
+			只依賴 NAME.Core 的契約 與 ORM的接口,
+			不依賴具體數據庫類型,
+			故本地客戶端與服務端能跑同一份代碼
+		]
+		#I[NAME.Biz.LocalClient][
+			引用以下程序集:
+			#I[NAME.Core]
+			#I[NAME.Biz]
+			#I[NAME.Client]
+			實現Core與Client中的部分接口
+			職責:
+			本地客戶端 數據讀寫 業務實現。
+			
+		]
+		#I[NAME.Biz.Server][
+			引用以下程序集:
+			#I[NAME.Core]
+			#I[NAME.Biz]
+			遠程服務端。
+			實現Core中的少量部分接口
+		]
+
+		#I[NAME.Biz.RemoteClient][
+			引用以下程序集:
+			#I[NAME.Core]
+			#I[NAME.Biz]
+			#I[NAME.Client]
+			
+			RemoteClient是給瀏覽器客戶端(NAME.Browser)用的業務邏輯實現,
+			地位上相當於LocalClient之于本地客戶端,
+			他同樣實現NAME.Core與NAME.Client中定義的接口,
+			但他的實現方式是發送網絡請求到Server。
+			
+			因爲LocalClient會涉及數據庫操作,
+			故不能讓Browser依賴LocalClient
+			
+			注意與NAME.Client.Net區分清楚。
+			- Client.Net是負責給一切客戶端(本地的,瀏覽器的)發請求 如登錄請求
+			- RemoteClient是只給NAME.Browser用的, 是LocalClient的生態替代物
+		]
+
+		#I[NAME.Server][
+			引用以下程序集:
+			#I[NAME.Core]
+			#I[NAME.Biz]
+			#I[NAME.Biz.Server]
+			OutputType=Exe
+			職責:
+			服務端入口
+			提供 HTTP 宿主、端點、中間件等,
+			只做組裝 請求處理,
+			直接調用Biz.Server的方法API,
+			把Biz.Server的方法API包成網絡 API
+		]
+
+		#I[Avalonia/][
+			Avalonia前端項目文件夾。
+			本身是文件夾 而非程序集。
+			其下有多個程序集
+
+			#I[NAME.Ui][
+				引用以下程序集:
+				#I[NAME.Core]
+				#I[NAME.Client]
+				平臺無關。
+				職責: 界面與界面邏輯
+				是Core與Client的接口的調用方 而非實現方。
+			]
+
+			#I[本地客戶端入口程序集][
+				引用以下程序集:
+				#I[NAME.Core]
+				#I[NAME.Client]
+				#I[NAME.Biz]
+				#I[NAME.Biz.LocalClient]
+				OutputType=Exe
+
+				以下程序集都屬于這一類:
+				#I[NAME.Windows]
+				#I[NAME.Android]
+				#I[NAME.Linux]
+				#I[...]
+				但注意Browser不屬于這一類。
+				職責: 作爲本地客戶端的編譯入口
+				做DI裝配,
+				實現特定平臺專有能力。
+			]
+
+			#I[NAME.Browser][
+				引用以下程序集:
+				#I[NAME.Core]
+				#I[NAME.Client]
+				#I[NAME.Biz]
+				#I[NAME.Biz.RemoteClient]
+				OutputType=Exe
+				
+				Web客戶端的入口
+			]
+		]
+
+		#I[Test/][
+			用來放諸測試程序集的文件夾。
+			本身不是程序集
+
+			以下程序集 OutputType=Lib
+			#I[NAME.Core.Test]
+			#I[NAME.Biz.Test]
+			#I[NAME.Biz.LocalClient.Test]
+			#I[NAME.Biz.Server.Test]
+			#I[NAME.Server.Test]
+			#I[NAME.Ui.Test]
+
+
+			以下程序集 OutputType=Exe
+			#I[NAME.Test][
+				作爲測試入口,
+				引用其他程序集的測試用例
+				本身不包含測試用例。
+			]
+
+			#I[NAME.Windows.Test][
+				Windows客戶端的UI測試入口
+			]
+			#I[NAME.Android.Test]
+			#I[NAME.Linux.Test]
+		]
+	]//~#H[程序集劃分]
+
+
+]
