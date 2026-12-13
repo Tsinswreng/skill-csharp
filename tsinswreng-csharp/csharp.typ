@@ -226,23 +226,27 @@
 
 	我們需要客戶端支持以下形態:
 	#I[客戶端的形態][
-		#I[本地客戶端-服務端][
-			特點:
-			客戶端程序運行在操作系統上,
-			能讀寫本地文件。
-			#I[一部分涉及數據讀寫的業務邏輯只需本地操作, 執行在客戶機上][
-				如 用戶詞庫CRUD
+		#Ol[
+			#I[本地客戶端-服務端][
+				特點:
+				客戶端程序運行在操作系統上,
+				能讀寫本地文件。
+				#Ul[
+					#I[一部分涉及數據讀寫的業務邏輯只需本地操作, 執行在客戶機上][
+						如 用戶詞庫CRUD
+					]
+					#I[一部分業務邏輯執行在遠程的服務端上,
+						由客戶端向服務端發網絡請求而發起][
+						如登錄, 用戶詞庫雲端同步
+					]
+				]
 			]
-			#I[一部分業務邏輯執行在遠程的服務端上,
-				由客戶端向服務端發網絡請求而發起][
-				如登錄, 用戶詞庫雲端同步
+			#I[瀏覽器-服務端][
+				瀏覽器充當客戶端,
+				除localStorage這類臨時儲存之外,
+				不能讀寫本地文件,
+				所有涉及數據讀寫的業務邏輯都在服務端上執行
 			]
-		]
-		#I[瀏覽器-服務端][
-			瀏覽器充當客戶端,
-			除localStorage這類臨時儲存之外,
-			不能讀寫本地文件,
-			所有涉及數據讀寫的業務邏輯都在服務端上執行
 		]
 	]
 
@@ -285,10 +289,10 @@
 
 	根據如上需求,
 	作出如下程序集劃分規範。
-	
+
 	#H[程序集劃分][
 		後文中用`NAME`代替實際項目名
-		#I[NAME.Core][
+		#H[NAME.Core][
 			所有程序集都引用此程序集,
 			是整個程序集依賴圖 的 起始節點。
 			用來放所有程序集都會用到之物
@@ -296,14 +300,14 @@
 			共用的模型類 接口 等等。
 		]
 
-		#I[NAME.Client][
+		#H[NAME.Client][
 			引用以下程序集:
 			#I[NAME.Core]
 			職責:
 			放前端專用契約
 		]
 
-		#I[NAME.Client.Net][
+		#H[NAME.Client.Net][
 			引用以下程序集:
 			#I[NAME.Core]
 			#I[NAME.Client]
@@ -313,7 +317,7 @@
 			如背單詞APP例中的 登錄 即屬這一類
 		]
 
-		#I[NAME.Biz][
+		#H[NAME.Biz][
 			引用以下程序集:
 			#I[NAME.Core]
 			服務端與客戶端共用的業務實現部分
@@ -323,7 +327,7 @@
 			不依賴具體數據庫類型,
 			故本地客戶端與服務端能跑同一份代碼
 		]
-		#I[NAME.Biz.LocalClient][
+		#H[NAME.Biz.LocalClient][
 			引用以下程序集:
 			#I[NAME.Core]
 			#I[NAME.Biz]
@@ -331,9 +335,9 @@
 			實現Core與Client中的部分接口
 			職責:
 			本地客戶端 數據讀寫 業務實現。
-			
+
 		]
-		#I[NAME.Biz.Server][
+		#H[NAME.Biz.Server][
 			引用以下程序集:
 			#I[NAME.Core]
 			#I[NAME.Biz]
@@ -341,26 +345,26 @@
 			實現Core中的少量部分接口
 		]
 
-		#I[NAME.Biz.RemoteClient][
+		#H[NAME.Biz.RemoteClient][
 			引用以下程序集:
 			#I[NAME.Core]
 			#I[NAME.Biz]
 			#I[NAME.Client]
-			
+
 			RemoteClient是給瀏覽器客戶端(NAME.Browser)用的業務邏輯實現,
 			地位上相當於LocalClient之于本地客戶端,
 			他同樣實現NAME.Core與NAME.Client中定義的接口,
 			但他的實現方式是發送網絡請求到Server。
-			
+
 			因爲LocalClient會涉及數據庫操作,
 			故不能讓Browser依賴LocalClient
-			
+
 			注意與NAME.Client.Net區分清楚。
 			- Client.Net是負責給一切客戶端(本地的,瀏覽器的)發請求 如登錄請求
 			- RemoteClient是只給NAME.Browser用的, 是LocalClient的生態替代物
 		]
 
-		#I[NAME.Server][
+		#H[NAME.Server][
 			引用以下程序集:
 			#I[NAME.Core]
 			#I[NAME.Biz]
@@ -374,26 +378,29 @@
 			把Biz.Server的方法API包成網絡 API
 		]
 
-		#I[Avalonia/][
+		#H[Avalonia/][
 			Avalonia前端項目文件夾。
 			本身是文件夾 而非程序集。
 			其下有多個程序集
 
-			#I[NAME.Ui][
+			#H[NAME.Ui][
 				引用以下程序集:
 				#I[NAME.Core]
 				#I[NAME.Client]
+				#I[NAME.Client.Net]
 				平臺無關。
 				職責: 界面與界面邏輯
 				是Core與Client的接口的調用方 而非實現方。
 			]
 
-			#I[本地客戶端入口程序集][
+			#H[本地客戶端入口程序集][
 				引用以下程序集:
 				#I[NAME.Core]
 				#I[NAME.Client]
+				#I[NAME.Ui]
 				#I[NAME.Biz]
 				#I[NAME.Biz.LocalClient]
+				
 				OutputType=Exe
 
 				以下程序集都屬于這一類:
@@ -404,22 +411,24 @@
 				但注意Browser不屬于這一類。
 				職責: 作爲本地客戶端的編譯入口
 				做DI裝配,
+				實現Client的部分接口,
 				實現特定平臺專有能力。
 			]
 
-			#I[NAME.Browser][
+			#H[NAME.Browser][
 				引用以下程序集:
 				#I[NAME.Core]
 				#I[NAME.Client]
+				#I[NAME.Ui]
 				#I[NAME.Biz]
 				#I[NAME.Biz.RemoteClient]
 				OutputType=Exe
-				
+
 				Web客戶端的入口
 			]
 		]
 
-		#I[Test/][
+		#H[Test/][
 			用來放諸測試程序集的文件夾。
 			本身不是程序集
 
@@ -444,6 +453,12 @@
 			]
 			#I[NAME.Android.Test]
 			#I[NAME.Linux.Test]
+		]
+		
+		#H[NAME.Scripts][
+			放構建腳本 構建邏輯等。
+			純構建期使用,
+			運行時不依賴此程序集
 		]
 	]//~#H[程序集劃分]
 
