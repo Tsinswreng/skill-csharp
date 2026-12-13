@@ -330,8 +330,12 @@
 			所有程序集都引用此程序集,
 			是整個程序集依賴圖 的 起始節點。
 			用來放所有程序集都會用到之物
-			如基礎設施,
-			共用的模型類 接口 等等。
+			如
+			- 基礎設施,
+			- 共用的模型類
+			- 共用接口
+			- 完全平臺無關的共用的邏輯/工具
+			 等等。
 		]
 
 		#H[NAME.Client][
@@ -339,7 +343,9 @@
 			引用以下程序集:
 			#I[NAME.Core]
 			職責:
-			放前端專用契約
+			類似于Core的定位和職責,
+			但他只放客戶端要用到的,
+			Server用不到的部分。
 		]
 
 		#H[NAME.Client.Net][
@@ -388,7 +394,6 @@
 			完全平臺無關。
 			引用以下程序集:
 			#I[NAME.Core]
-			#I[NAME.Biz]
 			#I[NAME.Client]
 
 			RemoteClient是給瀏覽器客戶端(NAME.Browser)用的業務邏輯實現,
@@ -466,7 +471,6 @@
 				#I[NAME.Core]
 				#I[NAME.Client]
 				#I[NAME.Ui]
-				#I[NAME.Biz]
 				#I[NAME.Biz.RemoteClient]
 				OutputType=Exe
 
